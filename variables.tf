@@ -41,6 +41,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.analysis_services_servers : (
+        can(regex("^[a-z][0-9a-z]{2,62}$", v.name))
+      )
+    ])
+    error_message = "[from validate.ServerName: must match ^[a-z][0-9a-z]{2,62}$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.analysis_services_servers : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -65,10 +73,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.analysis_services_servers : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.analysis_services_servers : (
         contains(["D1", "B1", "B2", "S0", "S1", "S2", "S4", "S8", "S9", "S8v2", "S9v2"], v.sku)
       )
     ])
     error_message = "must be one of: D1, B1, B2, S0, S1, S2, S4, S8, S9, S8v2, S9v2"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.analysis_services_servers : (
+        v.querypool_connection_mode == null || (contains(["All", "ReadOnly"], v.querypool_connection_mode))
+      )
+    ])
+    error_message = "must be one of: All, ReadOnly"
   }
   validation {
     condition = alltrue([
@@ -86,6 +110,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 11 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 8 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
