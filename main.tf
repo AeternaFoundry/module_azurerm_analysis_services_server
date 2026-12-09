@@ -24,5 +24,15 @@ resource "azurerm_analysis_services_server" "analysis_services_servers" {
       range_start = ipv4_firewall_rule.value.range_start
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

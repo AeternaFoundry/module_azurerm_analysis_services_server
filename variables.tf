@@ -9,8 +9,8 @@ Required:
 Optional:
     - admin_users
     - backup_blob_container_uri
-    - backup_blob_container_uri_key_vault_id (alternative to backup_blob_container_uri - read from Key Vault instead)
-    - backup_blob_container_uri_key_vault_secret_name (alternative to backup_blob_container_uri - read from Key Vault instead)
+    - backup_blob_container_uri_key_vault_id (with backup_blob_container_uri_key_vault_secret_name, reads backup_blob_container_uri from Key Vault instead)
+    - backup_blob_container_uri_key_vault_secret_name (with backup_blob_container_uri_key_vault_id, reads backup_blob_container_uri from Key Vault instead)
     - power_bi_service_enabled
     - querypool_connection_mode
     - tags
@@ -18,6 +18,11 @@ Optional:
         - name (required)
         - range_end (required)
         - range_start (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -37,6 +42,12 @@ EOT
       range_end   = string
       range_start = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
